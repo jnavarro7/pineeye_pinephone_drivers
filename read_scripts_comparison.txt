@@ -1,0 +1,85 @@
+================================================================================
+COMPARISON OF ALL read_*.py SCRIPTS
+================================================================================
+
+File: read_amg8833_pixels.py (python/)
+--------------------------------------------------------------------------------
+Description: Raw pixel reader, no adjustment, no color.
+I2C Channel: 2
+Command-line offset: NO
+Temperature adjustment: NO
+Color output: NO (raw values only)
+Frame rate: ~3.3 Hz (0.3s delay)
+
+File: read_amg8833_pixels_colored.py (python/)
+--------------------------------------------------------------------------------
+Description: Raw pixel reader with color coding, no adjustment.
+I2C Channel: 2
+Command-line offset: NO
+Temperature adjustment: NO
+Color output: YES
+Frame rate: ~3.3 Hz (0.3s delay)
+
+File: read_amg8833_pixels_adjust.py (python/)
+--------------------------------------------------------------------------------
+Description: Raw pixel reader with command-line offset, no color.
+I2C Channel: 2
+Command-line offset: YES (sys.argv[1])
+Temperature adjustment: YES (temp_adjust: subtracts 20°C if >= 40°C)
+Color output: NO
+Frame rate: ~10 Hz (0.1s delay)
+
+File: read_amg8833_pixels_colored_adjust_black.py (python/)
+--------------------------------------------------------------------------------
+Description: Raw pixel reader with command-line offset, temp adjustment,
+             and color coding. The most complete version.
+I2C Channel: 2
+Command-line offset: YES (sys.argv[1])
+Temperature adjustment: YES (temp_adjust: subtracts 20°C if >= 40°C)
+Color output: YES
+Frame rate: ~10 Hz (0.1s delay)
+
+================================================================================
+FEATURE MATRIX
+================================================================================
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ Feature                          │ read_amg8833_pixels.py  │ read_amg8833_pixels_colored.py │
+├──────────────────────────────────┼─────────────────────────┼─────────────────────────────────┤
+│ I2C Channel                      │ 2                       │ 2                               │
+│ Command-line offset argument     │ NO                      │ NO                              │
+│ Temperature adjustment function  │ NO                      │ NO                              │
+│ Color-coded output               │ NO                      │ YES                             │
+│ Frame refresh rate               │ ~3.3 Hz (0.3s)          │ ~3.3 Hz (0.3s)                  │
+│ File size                       │ 3,971 bytes             │ 3,731 bytes                     │
+│ Lines of code                   │ 109                     │ 102                             │
+└────────────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ Feature                          │ read_amg8833_pixels_adjust.py  │ read_amg8833_pixels_colored_adjust_black.py │
+├──────────────────────────────────┼─────────────────────────────────┼───────────────────────────────────────────────┤
+│ I2C Channel                      │ 2                               │ 2                                             │
+│ Command-line offset argument     │ YES                             │ YES                                           │
+│ Temperature adjustment function  │ YES                             │ YES                                           │
+│ Color-coded output               │ NO                              │ YES                                           │
+│ Frame refresh rate               │ ~10 Hz (0.1s)                   │ ~10 Hz (0.1s)                                │
+│ File size                       │ 5,099 bytes                     │ 3,593 bytes                                  │
+│ Lines of code                   │ 138                            │ 113                                          │
+└────────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+CONCLUSION
+================================================================================
+
+The most complete script is: read_amg8833_pixels_colored_adjust_black.py
+
+It combines all three features:
+  1. Command-line offset calibration (adjustint argument)
+  2. Automatic temperature adjustment (caps high readings at 40°C)
+  3. Color-coded terminal output (blue/green/yellow/red/grey)
+
+The other scripts are simpler variants that omit one or more of these features.
+
+================================================================================
+END OF COMPARISON
+================================================================================

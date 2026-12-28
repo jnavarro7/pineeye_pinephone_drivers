@@ -1,55 +1,106 @@
 #!/bin/bash
 set -euo pipefail
 
-## Script to prepare Ubuntu for PinePhone to use with the PineEye thermal sensor.
-## Installation log file "log_file" gets created in logs/.
+# =============================================================================
+# setup_ubuntu.sh - Prepare Ubuntu for PinePhone to use the PineEye thermal sensor
+# =============================================================================
+# This script installs and configures the necessary software stack for running
+# the PineEye AMG8833 thermal imaging sensor reader on a PinePhone.
+#
+# Prerequisites:
+#   - Ubuntu 20.04/22.04 LTS or similar
+#   - Sudo access to install system packages
+#
+# Output:
+#   - A log file in /tests/logs/ named log_file_<timestamp> containing
+#     the installation timestamp and Docker version (if installed).
+# =============================================================================
 
-mkdir -p /tests/logs
-logfile="log_file"
+# Create log directory and file
+LOG_DIR="/tests/logs"
+LOGFILE="log_file"
 
-pushd /tests/logs
-formatdate=$(date +"%m_%d_%Y_%R")
-date -u > "$logfile"
-popd
+mkdir -p "$LOG_DIR"
+pushd "$LOG_DIR"
 
-# Update and upgrade system packages
+# Log the current timestamp to the log file
+formatdate=$(date +'%m_%d_%Y_%R')
+date -u > "$LOGFILE"
+
+# -----------------------------------------------------------------------------
+# update_upgrade() - Update and upgrade system packages
+# -----------------------------------------------------------------------------
+# Runs apt update/upgrade and installs basic utilities (apt-utils, nano).
+# These are needed for subsequent package installations.
 update_upgrade() {
+    echo ">>> Updating system packages..."
     apt update
     apt upgrade -y
     apt install apt-utils -y
     apt install nano -y
 }
 
-# Installation of Docker if using Baremetal
+# -----------------------------------------------------------------------------
+# install_enable_docker() - Install and enable Docker
+# -----------------------------------------------------------------------------
+# Installs Docker (docker.io) and enables the Docker service.
+# Docker is used to run the PineEye sensor reader container.
+#
+# The Docker version is logged for reference.
 install_enable_docker() {
-    ## Docker
+    echo ">>> Installing Docker..."
     apt install docker.io -y
     systemctl start docker.service
     systemctl enable docker.service
     docker_version=$(docker --version)
-    echo "Docker version installed: $docker_version" >> "$logfile"
+    echo "Docker version installed: $docker_version" >> "$LOGFILE"
 }
 
-# Installation of I2C tools
+# -----------------------------------------------------------------------------
+# install_i2c_tools() - Install I2C communication tools
+# -----------------------------------------------------------------------------
+# Installs i2c-tools (for reading I2C sensor data) and libi2c-dev
+# (development headers if Python bindings need them).
+#
+# The PineEye AMG8833 sensor communicates over the I2C bus (address 0x68,
+# channel 3), so these tools are required to read raw sensor data.
 install_i2c_tools() {
+    echo ">>> Installing I2C tools..."
     apt install i2c-tools -y
     apt install libi2c-dev -y
 }
 
-# Installation of Python tools
+# -----------------------------------------------------------------------------
+# install_python_tools() - Install Python runtime and I2C bindings
+# -----------------------------------------------------------------------------
+# Installs Python 3 and the smbus2 module (python3-smbus).
+# smbus2 is used by the PineEye reader script to communicate with the
+# AMG8833 thermal sensor over the I2C bus.
 install_python_tools() {
+    echo ">>> Installing Python tools..."
     apt install python3 -y
     apt install python3-smbus -y
 }
 
+# -----------------------------------------------------------------------------
 # Cleanup: remove the log file on exit
-trap 'rm -f "$logfile"' EXIT
+# -----------------------------------------------------------------------------
+# The log file is renamed with a timestamp before cleanup, so we only
+# need to remove the original (unrenamed) file if it exists.
+trap 'rm -f "$LOGFILE"' EXIT
 
-pushd /tests/logs
+# -----------------------------------------------------------------------------
+# Main execution
+# -----------------------------------------------------------------------------
+pushd "$LOG_DIR"
+
 update_upgrade
 install_i2c_tools
 install_python_tools
 
-# Appending date to logfile name
-mv "$logfile" "${logfile}_${formatdate}"
+# Rename the log file with a timestamp for easy identification
+mv "$LOGFILE" "${LOGFILE}_${formatdate}"
+
 popd
+
+echo ">>> Setup complete. Log saved to: $LOG_DIR/${LOGFILE}_${formatdate}"
